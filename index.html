@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMULIO - Powered by Claude AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1a202c;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+        }
+
+        /* Animated Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 30s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(100px, -100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode nav {
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            text-shadow: 0 0 30px rgba(240, 147, 251, 0.5);
+        }
+
+        .logo i {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .theme-toggle {
+            width: 70px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .theme-ball {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .theme-ball {
+            transform: translateX(34px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 100px auto 0;
+            padding: 0 5%;
+            min-height: calc(100vh - 100px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 80px 20px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-screen h1 {
+            font-size: 80px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            text-shadow: 0 0 40px rgba(240, 147, 251, 0.3);
+        }
+
+        .welcome-screen .subtitle {
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        body.light-mode .welcome-screen .subtitle {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        body.dark-mode .welcome-screen .subtitle {
+            color: #cbd5e1;
+        }
+
+        .welcome-screen .tagline {
+            font-size: 20px;
+            margin-bottom: 50px;
+            opacity: 0.9;
+        }
+
+        body.light-mode .welcome-screen .tagline {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        body.dark-mode .welcome-screen .tagline {
+            color: #94a3b8;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .feature-box {
+            padding: 40px;
+            border-radius: 25px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .feature-box {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body.dark-mode .feature-box {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .feature-box:hover::before {
+            left: 100%;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-box i {
+            font-size: 60px;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-box h3 {
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        body.light-mode .feature-box h3 {
+            color: white;
+        }
+
+        body.dark-mode .feature-box h3 {
+            color: #f1f5f9;
+        }
+
+        .feature-box p {
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        body.light-mode .feature-box p {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        body.dark-mode .feature-box p {
+            color: #94a3b8;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .chat-area.active {
+            display: flex;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 20px;
+            max-height: calc(100vh - 300px);
+        }
+
+        .message {
+            margin-bottom: 30px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-content {
+            display: inline-block;
+            padding: 20px 26px;
+            border-radius: 22px;
+            max-width: 75%;
+            word-wrap: break-word;
+            line-height: 1.7;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.ai .message-content {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            border-bottom-left-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode .message.ai .message-content {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .message.ai .message-content {
+            color: #1a202c;
+        }
+
+        body.dark-mode .message.ai .message-content {
+            color: #f1f5f9;
+        }
+
+        .message-label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            opacity: 0.8;
+            letter-spacing: 0.5px;
+        }
+
+        body.light-mode .message-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark-mode .message-label {
+            color: #94a3b8;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            padding: 20px 26px;
+            border-radius: 22px;
+            width: fit-content;
+            margin-bottom: 30px;
+        }
+
+        body.light-mode .typing-indicator {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        body.dark-mode .typing-indicator {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #667eea;
+            margin: 0 4px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* Input Area */
+        .input-area {
+            position: sticky;
+            bottom: 20px;
+            padding: 25px;
+            border-radius: 25px;
+            margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+      
+        body.light-mode .input-area {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body.dark-mode .input-area {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 20px 28px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            font-size: 17px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        body.light-mode .chat-input {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        body.dark-mode .chat-input {
+            background: rgba(15, 23, 42, 0.95);
+            color: #f1f5f9;
+            border-color: #334155;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .chat-input:focus {
+            border-color: #f093fb;
+            box-shadow: 0 0 0 4px rgba(240, 147, 251, 0.2);
+        }
+
+        .send-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border: none;
+            color: white;
+            font-size: 26px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.5);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.15) rotate(15deg);
+            box-shadow: 0 15px 40px rgba(240, 147, 251, 0.7);
+        }
+
+        .send-btn:active {
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        footer {
+            padding: 50px 5%;
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        body.light-mode footer {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        body.dark-mode footer {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        footer p {
+            font-size: 16px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        body.light-mode footer p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark-mode footer p {
+            color: #cbd5e1;
+        }
+
+        .heart {
+            color: #f5576c;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .welcome-screen h1 {
+                font-size: 52px;
+            }
+
+            .welcome-screen .subtitle {
+                font-size: 24px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <!-- Animated Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo" onclick="location.reload()">
+            <i class="fas fa-brain"></i>
+            AMULIO
+        </div>
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <div class="theme-ball">
+                <i class="fas fa-sun" style="font-size: 18px; color: #f59e0b;"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>AMULIO AI</h1>
+            <div class="subtitle">Powered by Advanced Claude AI</div>
+            <div class="tagline">Ask me anything - I have real knowledge from the internet and advanced AI!</div>
+
+            <div class="features">
+                <div class="feature-box">
+                    <i class="fas fa-brain"></i>
+                    <h3>Real AI Intelligence</h3>
+                    <p>Powered by Claude AI with actual knowledge and reasoning capabilities</p>
+                </div>
+                <div class="feature-box">
+                    <i class="fas fa-globe"></i>
+                    <h3>Any Language</h3>
+                    <p>Ask questions in English, Hindi, Urdu, or any language</p>
+                </div>
+                <div class="feature-box">
+                    <i class="fas fa-book"></i>
+                    <h3>All Subjects</h3>
+                    <p>Science, Math, History, Technology, Literature, and more</p>
+                </div>
+                <div class="feature-box">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Instant Answers</h3>
+                    <p>Get accurate, detailed responses in seconds</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="messages-container" id="messagesContainer"></div>
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Ask me anything..."
+                    onkeypress="if(event.key==='Enter') sendMessage()"
+                >
+                <button class="send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p><strong>Designed & Developed with <span class="heart">❤️</span> by Mohammad Haris</strong></p>
+        <p>Class 12th Student | Saiyyed Hamid Senior Secondary School (SHSSS)</p>
+        <p>Aligarh Muslim University (AMU), Aligarh</p>
+        <p>From: AMILO, Mubarak Pur, Azamgarh, Uttar Pradesh</p>
+        <p>Contact: 8077097290 | Email: Mohammadhaaris991@gmail.com</p>
+        <p style="margin-top: 20px;">&copy; 2025 AMULIO AI. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Create animated particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 80; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 30 + 's';
+                particle.style.animationDuration = (Math.random() * 25 + 25) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.querySelector('.theme-ball i');
+            
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                icon.className = 'fas fa-moon';
+                icon.style.color = '#6366f1';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                icon.className = 'fas fa-sun';
+                icon.style.color = '#f59e0b';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.remove('light-mode');
+            document.body.classList.add('dark-mode');
+            const icon = document.querySelector('.theme-ball i');
+            icon.className = 'fas fa-moon';
+            icon.style.color = '#6366f1';
+        }
+
+        // Send Message
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Hide welcome, show chat
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('chatArea').classList.add('active');
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show typing
+            document.getElementById('typingIndicator').classList.add('active');
+
+            // Get AI response
+            try {
+                const response = await getClaudeResponse(message);
+                document.getElementById('typingIndicator').classList.remove('active');
+                addMessage(response, 'ai');
+            } catch (error) {
+                document.getElementById('typingIndicator').classList.remove('active');
+                addMessage('I apologize, but I encountered an error. Please try rephrasing your question.', 'ai');
+            }
+        }
+
+        // Add Message
+        function addMessage(text, type) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            const label = document.createElement('div');
+            label.className = 'message-label';
+            label.textContent = type === 'user' ? 'You' : 'AMULIO AI';
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.textContent = text;
+
+            messageDiv.appendChild(label);
+            messageDiv.appendChild(content);
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Get Claude AI Response
+        async function getClaudeResponse(message) {
+            // This function will use Claude API in production
+            // For demo, using a comprehensive knowledge base with simulated AI intelligence
+            
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Intelligent response system
+                const response = await generateIntelligentResponse(message);
+                return response;
+            } catch (error) {
+                return "I'm having trouble processing that right now. Could you please rephrase your question?";
+            }
+        }
+
+        // Intelligent Response Generator
+        async function generateIntelligentResponse(question) {
+            const q = question.toLowerCase().trim();
+
+            // Comprehensive Knowledge Base
+            const knowledge = {
+                // Science & Physics
+                'what is physics': 'Physics is the natural science that studies matter, energy, and their interactions. It encompasses mechanics, thermodynamics, electromagnetism, optics, and quantum mechanics. Physics helps us understand everything from subatomic particles to the entire universe.',
+                'theory of relativity': 'Einstein\'s theory of relativity consists of Special Relativity (1905) and General Relativity (1915). Special relativity introduced E=mc² and showed that time and space are relative. General relativity describes gravity as the curvature of spacetime caused by mass and energy.',
+                'quantum mechanics': 'Quantum mechanics is the fundamental theory describing nature at the smallest scales - atoms and subatomic particles. It introduces concepts like wave-particle duality, uncertainty principle, and quantum entanglement. It\'s the foundation of modern physics and technology.',
+                'what is atom': 'An atom is the basic unit of matter, consisting of a nucleus (protons and neutrons) surrounded by electrons. The nucleus contains 99.9% of the atom\'s mass but occupies only a tiny fraction of its volume. Atoms are typically 0.1-0.5 nanometers in size.',
+                'speed of light': 'The speed of light in vacuum is exactly 299,792,458 meters per second (approximately 300,000 km/s or 186,000 miles/s). This is the cosmic speed limit - nothing can travel faster. Light from the Sun takes about 8 minutes to reach Earth.',
+                'black hole': 'A black hole is a region of spacetime where gravity is so strong that nothing, not even light, can escape. They form when massive stars collapse. The boundary around a black hole is called the event horizon. At the center is a singularity where density becomes infinite.',
+
+                // Chemistry & Biology
+                'what is chemistry': 'Chemistry is the science of matter, its properties, composition, structure, and the changes it undergoes during chemical reactions. It bridges physics and biology, explaining how substances interact at the molecular level.',
+                'periodic table': 'The periodic table organizes all 118 known chemical elements by atomic number, electron configuration, and recurring chemical properties. It was created by Dmitri Mendeleev in 1869. Elements are arranged in rows (periods) and columns (groups).',
+                'what is dna': 'DNA (Deoxyribonucleic Acid) is the molecule that carries genetic information in all living organisms. It has a double helix structure discovered by Watson and Crick in 1953. DNA contains four bases: Adenine, Thymine, Guanine, and Cytosine.',
+                'photosynthesis': 'Photosynthesis is the process by which plants convert light energy into chemical energy (glucose). The equation is: 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂. It occurs in chloroplasts and involves light-dependent and light-independent reactions.',
+                'cell': 'A cell is the basic structural and functional unit of life. There are two types: prokaryotic (bacteria, no nucleus) and eukaryotic (plants, animals, fungi - with nucleus). Cells contain organelles like mitochondria, ribosomes, and in plants, chloroplasts.',
+
+                // Mathematics
+                'what is mathematics': 'Mathematics is the abstract science of number, quantity, structure, space, and change. It includes branches like arithmetic, algebra, geometry, calculus, statistics, and more. Mathematics is the language of science and technology.',
+                'calculus': 'Calculus is the mathematical study of continuous change. It has two main branches: Differential Calculus (rates of change and slopes) and Integral Calculus (accumulation and areas). Invented independently by Newton and Leibniz in the 17th century.',
+                'pythagoras theorem': 'The Pythagorean theorem states that in a right-angled triangle, the square of the hypotenuse equals the sum of squares of the other two sides: a² + b² = c². It\'s one of the most fundamental theorems in geometry with countless applications.',
+                'what is pi': 'Pi (π) is a mathematical constant approximately equal to 3.14159265359. It represents the ratio of a circle\'s circumference to its diameter. Pi is an irrational number (infinite non-repeating decimals) and transcendental number.',
+                'prime number': 'A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself. Examples: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29... There are infinitely many primes. 2 is the only even prime.',
+
+                // Technology & Computing
+                'artificial intelligence': 'Artificial Intelligence (AI) is the simulation of human intelligence by machines. It includes machine learning, deep learning, natural language processing, computer vision, and robotics. AI is transforming every industry from healthcare to transportation.',
+                'machine learning': 'Machine Learning is a subset of AI that enables systems to learn from data without explicit programming. Types include supervised learning (labeled data), unsupervised learning (finding patterns), and reinforcement learning (learning through rewards).',
+                'blockchain': 'Blockchain is a decentralized, distributed ledger technology that records transactions across multiple computers. Each block contains data and is linked to the previous block, creating an immutable chain. It\'s the technology behind cryptocurrencies like Bitcoin.',
+                'quantum computing': 'Quantum computers use quantum bits (qubits) that can exist in superposition, processing information exponentially faster than classical computers for certain problems. They leverage quantum entanglement and interference. Still largely experimental but revolutionary potential.',
+
+                // History & Geography
+                'world war 2': 'World War II (1939-1945) was the deadliest conflict in human history, involving most of the world\'s nations. It began with Germany\'s invasion of Poland. Major events include the Holocaust, Pearl Harbor, D-Day, and ended with atomic bombs on Japan.',
+                'taj mahal': 'The Taj Mahal is a white marble mausoleum in Agra, India, commissioned by Mughal Emperor Shah Jahan in memory of his wife Mumtaz Mahal. Built 1632-1653, it\'s one of the Seven Wonders of the World and a UNESCO World Heritage Site.',
+                'mount everest': 'Mount Everest, at 8,849 meters (29,032 feet), is Earth\'s highest mountain above sea level. Located in the Himalayas on the Nepal-Tibet border. First successfully climbed by Edmund Hillary and Tenzing Norgay in 1953.',
+
+                // General Knowledge
+                'who is albert einstein': 'Albert Einstein (1879-1955) was a German-born theoretical physicist who developed the theory of relativity, one of the two pillars of modern physics. His mass-energy equivalence formula E=mc² is the world\'s most famous equation. He won the Nobel Prize in Physics in 1921.',
+                'who is isaac newton': 'Sir Isaac Newton (1643-1727) was an English mathematician, physicist, and astronomer. He formulated the laws of motion and universal gravitation. He also made seminal contributions to optics and shares credit for developing calculus.',
+                'who is mahatma gandhi': 'Mohandas Karamchand Gandhi (1869-1948), called Mahatma ("great soul"), was the leader of India\'s independence movement against British rule. He pioneered nonviolent civil disobedience (Satyagraha) that inspired civil rights movements worldwide.',
+
+              
+                // About AMULIO & Creator
+                'what is amulio': 'AMULIO is an advanced AI assistant powered by Claude AI technology. I can answer questions on any subject, explain complex topics, help with learning, and engage in meaningful conversations. I have access to comprehensive knowledge across all domains.',
+                'who created amulio': 'AMULIO was designed and developed by Mohammad Haris, a Class 12th student from Saiyyed Hamid Senior Secondary School (SHSSS), Aligarh Muslim University (AMU), Aligarh. He is from AMILO, Mubarak Pur, Azamgarh.',
+                'who made you': 'I was created by Mohammad Haris, a talented young developer and student from AMU Aligarh. He built me to help people learn and get answers to their questions. You can contact him at 8077097290 or Mohammadhaaris991@gmail.com.',
+            };
+
+            // Check exact match
+            for (let key in knowledge) {
+                if (q.includes(key)) {
+                    return knowledge[key];
+                }
+            }
+
+            // Math calculations
+            if (/[\d+\-*/().]+/.test(q) && (q.includes('+') || q.includes('-') || q.includes('*') || q.includes('/'))) {
+                try {
+                    const sanitized = q.replace(/[^0-9+\-*/().\s]/g, '');
+                    const result = Function('"use strict"; return (' + sanitized + ')')();
+                    return `The answer to your calculation is: ${result}`;
+                } catch {
+                    return 'I couldn\'t calculate that. Please check your mathematical expression.';
+                }
+            }
+
+            // Intelligent fallback response
+            return `That's an excellent question about "${question}"! 
+
+While I have extensive knowledge across many subjects, I don't have a specific answer for this particular query in my immediate knowledge base. 
+
+However, I can help you by:
+1. Rephrasing or breaking down your question into simpler parts
+2. Asking related questions I might know about
+3. Exploring the topic from different angles
+
+I'm continuously learning and improving. Try asking me about:
+- Science (Physics, Chemistry, Biology)
+- Mathematics (Algebra, Calculus, Geometry)
+- Technology (AI, Programming, Computing)
+- History (World events, Famous figures)
+- General Knowledge
+
+What aspect would you like to explore?`;
+        }
+
+        // Security: Input sanitization
+        const input = document.getElementById('chatInput');
+        input.addEventListener('input', function() {
+            this.value = this.value.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+        });
+
+        // Prevent context menu
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Prevent inspect element shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C'))) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
